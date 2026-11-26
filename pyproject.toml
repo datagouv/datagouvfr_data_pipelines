@@ -157,10 +157,6 @@ module = "bs4.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "chardet.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = "datagouv.*"
 ignore_missing_imports = true
 
