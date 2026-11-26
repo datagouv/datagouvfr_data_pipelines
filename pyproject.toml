@@ -66,6 +66,7 @@ dev = [
     "types-pyyaml==6.0.12.20250915",
     "types-redis==4.6.0.20241004",
     "types-requests==2.33.0.20260906",
+    "types-tqdm==4.70.0.20261122",
 ]
 
 # Ruff configuration — the single source of truth for linting rules.
@@ -281,10 +282,6 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = "tenacity.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "tqdm.*"
 ignore_missing_imports = true
 
 # Pytest configuration (formerly pytest.ini).
