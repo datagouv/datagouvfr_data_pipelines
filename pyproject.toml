@@ -280,10 +280,6 @@ ignore_missing_imports = true
 module = "table_schema_to_markdown.*"
 ignore_missing_imports = true
 
-[[tool.mypy.overrides]]
-module = "tenacity.*"
-ignore_missing_imports = true
-
 # Pytest configuration (formerly pytest.ini).
 [tool.pytest.ini_options]
 # Several test files are named test_task_functions.py in different folders.
