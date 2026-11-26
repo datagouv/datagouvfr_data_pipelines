@@ -200,10 +200,6 @@ module = "git.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "IPython.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = "mypy_boto3_s3.*"
 ignore_missing_imports = true
 
