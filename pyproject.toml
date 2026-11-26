@@ -230,10 +230,6 @@ module = "nbconvert.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "nbformat.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = "numpy.*"
 ignore_missing_imports = true
 
