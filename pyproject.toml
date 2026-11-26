@@ -192,10 +192,6 @@ module = "geojson.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "geoparquet_io.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = "mypy_boto3_s3.*"
 ignore_missing_imports = true
 
@@ -210,6 +206,10 @@ module = "pandas.*"
 ignore_missing_imports = true
 
 # No py.typed file in the package or stub package.
+
+[[tool.mypy.overrides]]
+module = "geoparquet_io.*"
+ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = "papermill.*"
