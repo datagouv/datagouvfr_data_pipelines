@@ -63,6 +63,7 @@ dev = [
     "respx>=0.22.0",
     "ruff==0.15.20",
     "tokenize-rt==3.2.0",
+    "types-markdown==3.11.3.20261122",
     "types-paramiko==5.1.0.20261125",
     "types-psutil==7.2.2.20260906",
     "types-psycopg2==2.9.21.20261122",
