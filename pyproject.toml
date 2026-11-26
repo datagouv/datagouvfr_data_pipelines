@@ -54,6 +54,7 @@ dev = [
     "aiohttp>=3.13.0",
     "mypy==2.1.0",
     "pre-commit>=4.3.0",
+    "pyarrow-stubs==20.0.0.20260819",
     "pytest==8.3.4",
     "pytest-mock>=3.10.0",
     "python-dateutil>=2.8.0",
@@ -252,10 +253,6 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = "py7zr.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "pyarrow.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
