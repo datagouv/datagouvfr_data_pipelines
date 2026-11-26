@@ -252,10 +252,6 @@ module = "psycopg2.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "py7zr.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = "table_schema_to_markdown.*"
 ignore_missing_imports = true
 
