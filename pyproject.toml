@@ -267,10 +267,6 @@ module = "pyproj.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "pytest.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = "table_schema_to_markdown.*"
 ignore_missing_imports = true
 
