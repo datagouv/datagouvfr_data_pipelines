@@ -244,9 +244,13 @@ ignore_missing_imports = true
 module = "paramiko.*"
 ignore_missing_imports = true
 
+# Too many mypy errors. Ignoring for now.
+
 [[tool.mypy.overrides]]
 module = "pandas.*"
 ignore_missing_imports = true
+
+# No py.typed file in the package or stub package.
 
 [[tool.mypy.overrides]]
 module = "table_schema_to_markdown.*"
