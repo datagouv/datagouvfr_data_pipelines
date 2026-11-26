@@ -64,6 +64,7 @@ dev = [
     "ruff==0.15.20",
     "tokenize-rt==3.2.0",
     "types-psutil==7.2.2.20260906",
+    "types-psycopg2==2.9.21.20261122",
     "types-pytz==2026.6.0.20261122",
     "types-pyyaml==6.0.12.20250915",
     "types-redis==4.6.0.20241004",
@@ -245,10 +246,6 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = "pandas.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "psycopg2.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
