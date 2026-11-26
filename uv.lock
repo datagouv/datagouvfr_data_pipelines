@@ -1425,6 +1425,7 @@ dev = [
     { name = "respx" },
     { name = "ruff" },
     { name = "tokenize-rt" },
+    { name = "types-paramiko" },
     { name = "types-psutil" },
     { name = "types-psycopg2" },
     { name = "types-pytz" },
@@ -1493,6 +1494,7 @@ dev = [
     { name = "respx", specifier = ">=0.22.0" },
     { name = "ruff", specifier = "==0.15.20" },
     { name = "tokenize-rt", specifier = "==3.2.0" },
+    { name = "types-paramiko", specifier = "==5.1.0.20261125" },
     { name = "types-psutil", specifier = "==7.2.2.20260906" },
     { name = "types-psycopg2", specifier = "==2.9.21.20261122" },
     { name = "types-pytz", specifier = "==2026.6.0.20261122" },
@@ -6132,6 +6134,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/04/bb/dbb844365103e4dc6ea52cdae0946c3ca55a7b8587e6f351710d7ee5bb78/types_cffi-2.1.0.20260827.tar.gz", hash = "sha256:53d1604771ad4ff09a1a90d6f6980ab36bebb6c39476dcc5bbf4896fa510d736", size = 18150, upload-time = "2026-08-27T12:07:21.754Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/0c/fc/690c243ddac627901f1448f5cb29ca3b5463774a00ac932862c60d7ce5cf/types_cffi-2.1.0.20260827-py3-none-any.whl", hash = "sha256:851b6ffa5b962c577a2330b98ac0b60c56c904d086726276946388f58a0cffaf", size = 20525, upload-time = "2026-08-27T12:07:20.836Z" },
+]
+
+[[package]]
+name = "types-paramiko"
+version = "5.1.0.20261125"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/23/76/8d7de31daad6e5fa3f9f9d477918808b972c44a39eed6e732791bb2b7f3a/types_paramiko-5.1.0.20261125.tar.gz", hash = "sha256:14ef84268446191dcbae130389fc8a1cd00fa13ec1c284e7a4d16ce7f18e7ec8", size = 29071, upload-time = "2026-11-25T10:37:57.975Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/72/17/0109216c7b7004c4d3e98badc884ea7b4ec5290bae76e912b7ff280a1534/types_paramiko-5.1.0.20261125-py3-none-any.whl", hash = "sha256:656def1a294b14046d99ede4612c3c352f72f7b73049c8a055827202db3b6dae", size = 37860, upload-time = "2026-11-25T10:37:57.111Z" },
 ]
 
 [[package]]
