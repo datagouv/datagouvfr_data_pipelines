@@ -1425,6 +1425,7 @@ dev = [
     { name = "respx" },
     { name = "ruff" },
     { name = "tokenize-rt" },
+    { name = "types-geojson" },
     { name = "types-jsonschema" },
     { name = "types-markdown" },
     { name = "types-paramiko" },
@@ -1496,6 +1497,7 @@ dev = [
     { name = "respx", specifier = ">=0.22.0" },
     { name = "ruff", specifier = "==0.15.20" },
     { name = "tokenize-rt", specifier = "==3.2.0" },
+    { name = "types-geojson", specifier = "==3.3.0.20261122" },
     { name = "types-jsonschema", specifier = "==4.26.0.20261006" },
     { name = "types-markdown", specifier = "==3.11.3.20261122" },
     { name = "types-paramiko", specifier = "==5.1.0.20261125" },
@@ -6138,6 +6140,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/04/bb/dbb844365103e4dc6ea52cdae0946c3ca55a7b8587e6f351710d7ee5bb78/types_cffi-2.1.0.20260827.tar.gz", hash = "sha256:53d1604771ad4ff09a1a90d6f6980ab36bebb6c39476dcc5bbf4896fa510d736", size = 18150, upload-time = "2026-08-27T12:07:21.754Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/0c/fc/690c243ddac627901f1448f5cb29ca3b5463774a00ac932862c60d7ce5cf/types_cffi-2.1.0.20260827-py3-none-any.whl", hash = "sha256:851b6ffa5b962c577a2330b98ac0b60c56c904d086726276946388f58a0cffaf", size = 20525, upload-time = "2026-08-27T12:07:20.836Z" },
+]
+
+[[package]]
+name = "types-geojson"
+version = "3.3.0.20261122"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/fe/65/c7e2bcfde0596dd610d6c058dcb718de559a3bb263fd0a314f632ed9503a/types_geojson-3.3.0.20261122.tar.gz", hash = "sha256:05d10d7b981c6a3afbb6753e5c4b4759e2cf838090bad7b671bd5cfa7ee831b0", size = 8981, upload-time = "2026-11-22T08:58:10.477Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4e/dc/a23633229fd5e563e04502c6fe01f75f91b423d602c94b69cdb8a23a2a46/types_geojson-3.3.0.20261122-py3-none-any.whl", hash = "sha256:1fb5ddc8b5f6d765eabde7d03ce9559218633fa8aca250ea4554841e442564cb", size = 10564, upload-time = "2026-11-22T08:58:09.768Z" },
 ]
 
 [[package]]
