@@ -52,6 +52,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "aiohttp>=3.13.0",
+    "botocore-stubs==1.43.126",
     "mypy==2.1.0",
     "pre-commit>=4.3.0",
     "pyarrow-stubs==20.0.0.20260819",
@@ -154,10 +155,6 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = "boto3.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "botocore.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
