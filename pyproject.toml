@@ -151,10 +151,6 @@ module = "airflow_client.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "duckdb.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = "numpy.*"
 ignore_missing_imports = true
 
