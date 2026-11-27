@@ -166,10 +166,6 @@ module = "duckdb.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "mypy_boto3_s3.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = "numpy.*"
 ignore_missing_imports = true
 
