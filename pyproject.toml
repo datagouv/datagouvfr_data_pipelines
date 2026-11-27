@@ -142,9 +142,6 @@ cache_dir = "$MYPY_CONFIG_FILE_DIR/.mypy_cache"
 # the former isolated hook env and are being removed one by one. Each remaining
 # entry silences "cannot find implementation or library stub" for a library
 # that has no stubs; new such imports must be added here explicitly.
-[[tool.mypy.overrides]]
-module = "numpy.*"
-ignore_missing_imports = true
 
 # Too many mypy errors. Ignoring for now.
 
