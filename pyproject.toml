@@ -55,6 +55,7 @@ dev = [
     "boto3-stubs==1.43.126",
     "botocore-stubs==1.43.126",
     "mypy==2.1.0",
+    "pandas-stubs==2.3.3.260113",
     "pre-commit>=4.3.0",
     "pyarrow-stubs==20.0.0.20260819",
     "pytest==8.3.4",
@@ -142,15 +143,6 @@ cache_dir = "$MYPY_CONFIG_FILE_DIR/.mypy_cache"
 # the former isolated hook env and are being removed one by one. Each remaining
 # entry silences "cannot find implementation or library stub" for a library
 # that has no stubs; new such imports must be added here explicitly.
-
-# Too many mypy errors. Ignoring for now.
-
-[[tool.mypy.overrides]]
-module = "pandas.*"
-ignore_missing_imports = true
-
-# No py.typed file in the package or stub package.
-
 [[tool.mypy.overrides]]
 module = "datagouv.*"
 ignore_missing_imports = true
