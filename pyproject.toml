@@ -143,10 +143,6 @@ cache_dir = "$MYPY_CONFIG_FILE_DIR/.mypy_cache"
 # entry silences "cannot find implementation or library stub" for a library
 # that has no stubs; new such imports must be added here explicitly.
 [[tool.mypy.overrides]]
-module = "airflow.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = "numpy.*"
 ignore_missing_imports = true
 
