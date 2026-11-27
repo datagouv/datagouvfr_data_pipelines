@@ -150,10 +150,6 @@ module = "airflow_client.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "aiohttp.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = "boto3.*"
 ignore_missing_imports = true
 
