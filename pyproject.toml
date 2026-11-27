@@ -155,10 +155,6 @@ module = "bs4.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "datagouv.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = "duckdb.*"
 ignore_missing_imports = true
 
@@ -173,6 +169,10 @@ module = "pandas.*"
 ignore_missing_imports = true
 
 # No py.typed file in the package or stub package.
+
+[[tool.mypy.overrides]]
+module = "datagouv.*"
+ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = "emails.*"
