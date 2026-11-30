@@ -27,9 +27,10 @@ jobs:
 
   test:
     executor: uv
-    # pytest.ini adds the parent directory ("..") to sys.path so tests can use
-    # absolute imports (datagouvfr_data_pipelines...). The checkout must keep
-    # the package directory name and live under that parent.
+    # pyproject.toml ([tool.pytest.ini_options].pythonpath) adds the parent
+    # directory ("..") to sys.path so tests can use absolute imports
+    # (datagouvfr_data_pipelines...). The checkout must keep the package
+    # directory name and live under that parent.
     working_directory: ~/dags/datagouvfr_data_pipelines
     steps:
       - checkout
