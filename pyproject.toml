@@ -52,8 +52,11 @@ dependencies = [
 [dependency-groups]
 dev = [
     "aiohttp>=3.13.0",
+    "boto3-stubs==1.43.126",
+    "botocore-stubs==1.43.126",
     "mypy==2.1.0",
     "pre-commit>=4.3.0",
+    "pyarrow-stubs==20.0.0.20260819",
     "pytest==8.3.4",
     "pytest-mock>=3.10.0",
     "python-dateutil>=2.8.0",
@@ -62,9 +65,19 @@ dev = [
     "respx>=0.22.0",
     "ruff==0.15.20",
     "tokenize-rt==3.2.0",
+    "types-geojson==3.3.0.20261122",
+    "types-jsonschema==4.26.0.20261006",
+    "types-markdown==3.11.3.20261122",
+    "types-paramiko==5.1.0.20261125",
     "types-psutil==7.2.2.20260906",
+    "types-psycopg2==2.9.21.20261122",
+    "types-python-dateutil==2.9.0.20261122",
+    "types-pytz==2026.6.0.20261122",
+    "types-pyyaml==6.0.12.20250915",
     "types-redis==4.6.0.20241004",
     "types-requests==2.33.0.20260906",
+    "types-shapely==2.1.0.20261030",
+    "types-tqdm==4.70.0.20261122",
 ]
 
 # Ruff configuration — the single source of truth for linting rules.
@@ -109,7 +122,14 @@ explicit_package_bases = true
 # configuration file (pyproject.toml, so relative to the repo root); these paths
 # therefore work no matter where mypy is invoked from.
 mypy_path = "$MYPY_CONFIG_FILE_DIR/.."
-# Keep the cache inside the repo (no need to touch the package parent).
+# Keep the cache inside the repo. This is safe as long as the checkout lives on
+# local disk (which is the case in CI: CircleCI runs on a fresh container).
+# ($MYPY_CONFIG_FILE_DIR below is a mypy-defined placeholder expanded to this
+# ini's directory — not an env var you set.) On a worktree on a network mount
+# (e.g. SSHFS), mypy's cache mmap can randomly crash with a SIGBUS
+# (`INTERNAL ERROR`)  ; in that case set the `MYPY_CACHE_DIR` *environment*
+# variable to a path on local disk — it takes precedence over this config.
+# See README, section « Linting ».
 cache_dir = "$MYPY_CONFIG_FILE_DIR/.mypy_cache"
 
 # Third-party libraries that ship no type information (no stubs, no `py.typed`).
@@ -122,52 +142,45 @@ cache_dir = "$MYPY_CONFIG_FILE_DIR/.mypy_cache"
 # the former isolated hook env and are being removed one by one. Each remaining
 # entry silences "cannot find implementation or library stub" for a library
 # that has no stubs; new such imports must be added here explicitly.
+
+# Too many mypy errors. Ignoring for now.
+
 [[tool.mypy.overrides]]
-module = [
-    "airflow.*",
-    "airflow_client.*",
-    "aiohttp.*",
-    "boto3.*",
-    "botocore.*",
-    "bs4.*",
-    "chardet.*",
-    "datagouv.*",
-    "dateutil.*",
-    "duckdb.*",
-    "emails.*",
-    "feedgen.*",
-    "frictionless.*",
-    "frontmatter.*",
-    "geojson.*",
-    "geoparquet_io.*",
-    "git.*",
-    "IPython.*",
-    "jinja2.*",
-    "jsonschema.*",
-    "langdetect.*",
-    "magic.*",
-    "markdown.*",
-    "mypy_boto3_s3.*",
-    "nbconvert.*",
-    "nbformat.*",
-    "numpy.*",
-    "papermill.*",
-    "paramiko.*",
-    "pandas.*",
-    "psycopg2.*",
-    "py7zr.*",
-    "pyarrow.*",
-    "pydantic.*",
-    "pyproj.*",
-    "pytest.*",
-    "pytz.*",
-    "shapely.*",
-    "table_schema_to_markdown.*",
-    "tenacity.*",
-    "tqdm.*",
-    "unidecode.*",
-    "yaml.*",
-]
+module = "pandas.*"
+ignore_missing_imports = true
+
+# No py.typed file in the package or stub package.
+
+[[tool.mypy.overrides]]
+module = "datagouv.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "emails.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "feedgen.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "frontmatter.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "geoparquet_io.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "langdetect.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "papermill.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "table_schema_to_markdown.*"
 ignore_missing_imports = true
 
 # Pytest configuration (formerly pytest.ini).
