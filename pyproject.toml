@@ -95,6 +95,205 @@ package = false
 [tool.setuptools]
 packages = []
 
+# mypy configuration (formerly mypy.ini).
+# Single source of truth for mypy options. The pre-commit hook
+# (.pre-commit-config.yaml) no longer passes any rule-altering `args`;
+# everything lives here.
+[tool.mypy]
+python_version = "3.12"
+explicit_package_bases = true
+# The repository root is the datagouvfr_data_pipelines package: mypy is invoked
+# on the package by name (`-p datagouvfr_data_pipelines`), and the package
+# parent must be on the search path for internal `from datagouvfr_data_pipelines...`
+# imports to resolve. $MYPY_CONFIG_FILE_DIR is expanded by mypy relative to this
+# configuration file (pyproject.toml, so relative to the repo root); these paths
+# therefore work no matter where mypy is invoked from.
+mypy_path = "$MYPY_CONFIG_FILE_DIR/.."
+# Keep the cache inside the repo (no need to touch the package parent).
+cache_dir = "$MYPY_CONFIG_FILE_DIR/.mypy_cache"
+
+# Third-party libraries that ship no type information (no stubs, no `py.typed`).
+# Typing on OUR code stays strict: only these external imports are unchecked.
+# A trailing `.*` matches the package and all its submodules.
+#
+# The mypy hook runs from the project virtualenv, so installed dependencies are
+# resolved and type-checked normally. The sections for libraries that do ship
+# `py.typed` (e.g. numpy, pandas, pydantic) are therefore legacy leftovers from
+# the former isolated hook env and are being removed one by one. Each remaining
+# section silences "cannot find implementation or library stub" for a library
+# that has no stubs; new such imports must be added here explicitly.
+[[tool.mypy.overrides]]
+module = "airflow.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "airflow_client.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "aiohttp.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "boto3.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "botocore.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "bs4.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "chardet.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "datagouv.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "dateutil.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "duckdb.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "emails.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "feedgen.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "frictionless.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "frontmatter.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "geojson.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "geoparquet_io.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "git.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "IPython.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "jinja2.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "jsonschema.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "langdetect.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "magic.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "markdown.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "mypy_boto3_s3.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "nbconvert.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "nbformat.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "numpy.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "papermill.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "paramiko.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "pandas.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "psycopg2.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "py7zr.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "pyarrow.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "pydantic.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "pyproj.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "pytest.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "pytz.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "shapely.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "table_schema_to_markdown.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tenacity.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tqdm.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "unidecode.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "yaml.*"
+ignore_missing_imports = true
+
 # Pytest configuration (formerly pytest.ini).
 [tool.pytest.ini_options]
 # Several test files are named test_task_functions.py in different folders.
