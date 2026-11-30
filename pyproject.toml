@@ -91,3 +91,6 @@ lint.pydocstyle.convention = "google"
 
 [tool.uv]
 package = false
+
+[tool.setuptools]
+packages = []
