@@ -164,7 +164,15 @@ module = "feedgen.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
+module = "frontmatter.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 module = "geoparquet_io.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "langdetect.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
