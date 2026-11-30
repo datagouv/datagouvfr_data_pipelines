@@ -1,8 +1,9 @@
 """Shared pytest setup for the whole repository.
 
 Tests import DAG code as ``datagouvfr_data_pipelines.<...>``. The pytest
-``pythonpath`` setting (see ``pytest.ini``) puts the repository parent on
-``sys.path``, so the namespace package resolves without per-suite hacks.
+``pythonpath`` setting (see ``[tool.pytest.ini_options]`` in ``pyproject.toml``)
+puts the repository parent on ``sys.path``, so the namespace package resolves
+without per-suite hacks.
 
 External dependencies and side-effecting modules are stubbed once here so that
 unit tests can import DAG modules without an Airflow runtime, network access or

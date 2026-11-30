@@ -79,9 +79,10 @@ Lancer toute la suite avec une seule commande, depuis la racine du dépôt :
 uv run pytest -v
 ```
 
-`pytest.ini` déclare les dossiers de tests (`data_processing`, `dgv`, `utils`)
-et le `pythonpath` nécessaire aux imports absolus. Le `conftest.py` racine
-fournit les stubs communs (Airflow, clients externes) à toutes les suites.
+`pyproject.toml` (section `[tool.pytest.ini_options]`) déclare les dossiers
+de tests (`data_processing`, `dgv`, `utils`) et le `pythonpath` nécessaire aux
+imports absolus. Le `conftest.py` racine fournit les stubs communs (Airflow,
+clients externes) à toutes les suites.
 
 ## Contribution
 
