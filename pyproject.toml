@@ -137,35 +137,16 @@ cache_dir = "$MYPY_CONFIG_FILE_DIR/.mypy_cache"
 # Typing on OUR code stays strict: only these external imports are unchecked.
 # A trailing `.*` matches the package and all its submodules.
 [[tool.mypy.overrides]]
-module = "datagouv.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "emails.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "feedgen.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "frontmatter.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "geoparquet_io.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "langdetect.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "papermill.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "table_schema_to_markdown.*"
+module = [
+    "datagouv.*",
+    "emails.*",
+    "feedgen.*",
+    "frontmatter.*",
+    "geoparquet_io.*",
+    "langdetect.*",
+    "papermill.*",
+    "table_schema_to_markdown.*",
+]
 ignore_missing_imports = true
 
 # Pytest configuration (formerly pytest.ini).
