@@ -55,7 +55,9 @@ def _valid_get(url, *args, **kwargs):
 
 def test_parse_schema_catalog_detects_structured_publication(monkeypatch):
     monkeypatch.setattr(requests, "get", _valid_get)
-    structured = parse_schema_catalog(_catalog(), _resource(), "data.gouv.fr:structured")[1]
+    structured = parse_schema_catalog(
+        _catalog(), _resource(), "data.gouv.fr:structured"
+    )[1]
     assert structured is True
 
 
@@ -113,7 +115,10 @@ def test_parse_resource_if_schema_sends_structured_badge(monkeypatch):
         lambda text, room: messages.append(text),
     )
     assert parse_resource_if_schema(
-        _catalog(), _resource(), _dataset("data.gouv.fr:structured"), "(Organisation Test)"
+        _catalog(),
+        _resource(),
+        _dataset("data.gouv.fr:structured"),
+        "(Organisation Test)",
     )
     assert "Made with the structured publication" in messages[0]
 
