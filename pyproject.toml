@@ -95,6 +95,81 @@ package = false
 [tool.setuptools]
 packages = []
 
+# mypy configuration (formerly mypy.ini).
+# Single source of truth for mypy options. The pre-commit hook
+# (.pre-commit-config.yaml) no longer passes any rule-altering `args`;
+# everything lives here.
+[tool.mypy]
+python_version = "3.12"
+explicit_package_bases = true
+# The repository root is the datagouvfr_data_pipelines package: mypy is invoked
+# on the package by name (`-p datagouvfr_data_pipelines`), and the package
+# parent must be on the search path for internal `from datagouvfr_data_pipelines...`
+# imports to resolve. $MYPY_CONFIG_FILE_DIR is expanded by mypy relative to this
+# configuration file (pyproject.toml, so relative to the repo root); these paths
+# therefore work no matter where mypy is invoked from.
+mypy_path = "$MYPY_CONFIG_FILE_DIR/.."
+# Keep the cache inside the repo (no need to touch the package parent).
+cache_dir = "$MYPY_CONFIG_FILE_DIR/.mypy_cache"
+
+# Third-party libraries that ship no type information (no stubs, no `py.typed`).
+# Typing on OUR code stays strict: only these external imports are unchecked.
+# A trailing `.*` matches the package and all its submodules.
+#
+# The mypy hook runs from the project virtualenv, so installed dependencies are
+# resolved and type-checked normally. The entries for libraries that do ship
+# `py.typed` (e.g. numpy, pandas, pydantic) are therefore legacy leftovers from
+# the former isolated hook env and are being removed one by one. Each remaining
+# entry silences "cannot find implementation or library stub" for a library
+# that has no stubs; new such imports must be added here explicitly.
+[[tool.mypy.overrides]]
+module = [
+    "airflow.*",
+    "airflow_client.*",
+    "aiohttp.*",
+    "boto3.*",
+    "botocore.*",
+    "bs4.*",
+    "chardet.*",
+    "datagouv.*",
+    "dateutil.*",
+    "duckdb.*",
+    "emails.*",
+    "feedgen.*",
+    "frictionless.*",
+    "frontmatter.*",
+    "geojson.*",
+    "geoparquet_io.*",
+    "git.*",
+    "IPython.*",
+    "jinja2.*",
+    "jsonschema.*",
+    "langdetect.*",
+    "magic.*",
+    "markdown.*",
+    "mypy_boto3_s3.*",
+    "nbconvert.*",
+    "nbformat.*",
+    "numpy.*",
+    "papermill.*",
+    "paramiko.*",
+    "pandas.*",
+    "psycopg2.*",
+    "py7zr.*",
+    "pyarrow.*",
+    "pydantic.*",
+    "pyproj.*",
+    "pytest.*",
+    "pytz.*",
+    "shapely.*",
+    "table_schema_to_markdown.*",
+    "tenacity.*",
+    "tqdm.*",
+    "unidecode.*",
+    "yaml.*",
+]
+ignore_missing_imports = true
+
 # Pytest configuration (formerly pytest.ini).
 [tool.pytest.ini_options]
 # Several test files are named test_task_functions.py in different folders.

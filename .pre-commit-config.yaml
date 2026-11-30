@@ -30,10 +30,11 @@ repos:
         entry: mypy
         language: system
         types: [python]
-        # All mypy options live in mypy.ini (single source of truth). mypy is
-        # invoked on the whole package by name (`-p datagouvfr_data_pipelines`)
-        # rather than on the changed files; the package parent is put on the
-        # search path via `mypy_path = $MYPY_CONFIG_FILE_DIR/..` in mypy.ini,
-        # so paths are config-relative and mypy can run from the repo root.
+        # All mypy options live in pyproject.toml `[tool.mypy]` (single source
+        # of truth). mypy is invoked on the whole package by name
+        # (`-p datagouvfr_data_pipelines`) rather than on the changed files; the
+        # package parent is put on the search path via
+        # `mypy_path = $MYPY_CONFIG_FILE_DIR/..`, so paths are config-relative
+        # and mypy can run from the repo root.
         pass_filenames: false
         args: ['-p', 'datagouvfr_data_pipelines']
