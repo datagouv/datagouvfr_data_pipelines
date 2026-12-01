@@ -104,13 +104,15 @@ def process_members(
     s3_client: S3Client,
     sftp,
 ) -> int:
-    tmp_folder = f"{pack}_{grid}_{date}_{echeance}/"
-    work_dir = Path(TMP_FOLDER) / tmp_folder.rstrip("/")
+    tmp_dir = Path(TMP_FOLDER)
+    batch_name = f"{pack}_{grid}_{date}_{echeance}"
+    grib_name = f"{batch_name}.grib"
+    work_dir = tmp_dir / batch_name
     if work_dir.is_dir():
         # we allow concurrent DAG runs for these DAGs, this is how they "communicate", aka know if another run is already processing a batch
-        logging.info(f"{tmp_folder} is already being processed by another run")
+        logging.info(f"{batch_name} is already being processed by another run")
         return 0
-    logging.info(f"Processing {tmp_folder}")
+    logging.info(f"Processing {batch_name}")
     work_dir.mkdir()
     for file in members:
         try:
@@ -125,7 +127,7 @@ def process_members(
     # concatenating all members of the occurrence into a grib, MF said that was the thing to do, they know it better
     logging.info("> Concatenating")
     subprocess.run(
-        f"cat {work_dir}/* > {work_dir.parent / (work_dir.name + '.grib')}",
+        f"cat {work_dir}/* > {tmp_dir / grib_name}",
         shell=True,
         stderr=subprocess.PIPE,
         stdout=subprocess.DEVNULL,
@@ -133,9 +135,9 @@ def process_members(
     s3_client.send_file(
         File(
             source_path=TMP_FOLDER,
-            source_name=tmp_folder[:-1] + ".grib",
+            source_name=grib_name,
             dest_path=f"{s3_folder}/{pack}/{grid}/{date}/",
-            dest_name=tmp_folder[:-1] + ".grib",
+            dest_name=grib_name,
         ),
         ignore_airflow_env=False,
         burn_after_sending=True,
