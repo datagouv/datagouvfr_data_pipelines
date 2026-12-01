@@ -81,34 +81,6 @@ dev = [
     "types-tqdm==4.70.0.20261122",
 ]
 
-# Ruff configuration — the single source of truth for linting rules.
-# It is read both by the pre-commit hook (`ruff-check`) and by the CLI
-# (`ruff check .`), so results are identical everywhere.
-[tool.ruff]
-# Selected rule sets:
-# - I: import sorting.
-# - D: docstring style. The rules requiring a docstring (D100-D107) are
-#   intentionally ignored: not every function must have one, but when one
-#   exists it must follow the convention configured below.
-lint.select = ["I", "D"]
-lint.ignore = ["D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107"]
-# Docstrings follow the Google convention (sections Args:, Returns:, Raises:).
-# With this convention:
-# - D417 ensures that a documented function documents *all* its parameters.
-# - ruff has known blind spots, to check during review:
-#   * a numpydoc-style `Parameters` section alone is not reported (only
-#     malformed `Returns:` / `Raises:` sections are);
-#   * `ruff --fix` does not fully convert a numpydoc docstring to Google
-#     style: it adds the colons but keeps the underlines (`-------`) and the
-#     `Parameters` section. Conversion is done by hand.
-lint.pydocstyle.convention = "google"
-
-[tool.uv]
-package = false
-
-[tool.setuptools]
-packages = []
-
 # mypy configuration (formerly mypy.ini).
 # Single source of truth for mypy options. The pre-commit hook
 # (.pre-commit-config.yaml) no longer passes any rule-altering `args`;
@@ -137,35 +109,16 @@ cache_dir = "$MYPY_CONFIG_FILE_DIR/.mypy_cache"
 # Typing on OUR code stays strict: only these external imports are unchecked.
 # A trailing `.*` matches the package and all its submodules.
 [[tool.mypy.overrides]]
-module = "datagouv.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "emails.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "feedgen.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "frontmatter.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "geoparquet_io.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "langdetect.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "papermill.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "table_schema_to_markdown.*"
+module = [
+    "datagouv.*",
+    "emails.*",
+    "feedgen.*",
+    "frontmatter.*",
+    "geoparquet_io.*",
+    "langdetect.*",
+    "papermill.*",
+    "table_schema_to_markdown.*",
+]
 ignore_missing_imports = true
 
 # Pytest configuration (formerly pytest.ini).
@@ -183,3 +136,31 @@ pythonpath = [".."]
 # directory here (e.g. schema/ if tests are added under schema/), otherwise it
 # will be silently ignored.
 testpaths = ["data_processing", "dgv", "utils", "meta"]
+
+# Ruff configuration — the single source of truth for linting rules.
+# It is read both by the pre-commit hook (`ruff-check`) and by the CLI
+# (`ruff check .`), so results are identical everywhere.
+[tool.ruff]
+# Selected rule sets:
+# - I: import sorting.
+# - D: docstring style. The rules requiring a docstring (D100-D107) are
+#   intentionally ignored: not every function must have one, but when one
+#   exists it must follow the convention configured below.
+lint.select = ["I", "D"]
+lint.ignore = ["D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107"]
+# Docstrings follow the Google convention (sections Args:, Returns:, Raises:).
+# With this convention:
+# - D417 ensures that a documented function documents *all* its parameters.
+# - ruff has known blind spots, to check during review:
+#   * a numpydoc-style `Parameters` section alone is not reported (only
+#     malformed `Returns:` / `Raises:` sections are);
+#   * `ruff --fix` does not fully convert a numpydoc docstring to Google
+#     style: it adds the colons but keeps the underlines (`-------`) and the
+#     `Parameters` section. Conversion is done by hand.
+lint.pydocstyle.convention = "google"
+
+[tool.setuptools]
+packages = []
+
+[tool.uv]
+package = false

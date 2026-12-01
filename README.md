@@ -96,7 +96,7 @@ Une fois cela fait, le formatage, le lint (tri des imports compris) et le typage
 
 Si le dépôt est **monté sur un réseau** (ex. SSHFS, NFS), mypy peut échouer aléatoirement au démarrage (sigsegv / `INTERNAL ERROR`) à cause de son cache : par défaut il est écrit dans le dépôt (`$MYPY_CONFIG_FILE_DIR/.mypy_cache`), ce qui fonctionne sur disque local mais pas sur un montage réseau. La solution est de déplacer ce cache sur le disque local via la variable d'environnement `MYPY_CACHE_DIR`, prise en charge par mypy directement et qui prend le pas sur `cache_dir` de `mypy.ini` :
 
-```
+```shell
 export MYPY_CACHE_DIR=/var/tmp/mypy-cache-datagouvfr-data-pipelines
 ```
 
@@ -104,7 +104,7 @@ Ajouter simplement cette ligne à votre profil de shell (`.zshrc`, `.bashrc`, �
 
 Si le dépôt est **monté sur un réseau** (ex. SSHFS, NFS), mypy peut échouer aléatoirement au démarrage (sigsegv / `INTERNAL ERROR`) à cause de son cache : par défaut il est écrit dans le dépôt (`$MYPY_CONFIG_FILE_DIR/.mypy_cache`), ce qui fonctionne sur disque local mais pas sur un montage réseau. La solution est de déplacer ce cache sur le disque local via la variable d'environnement `MYPY_CACHE_DIR`, prise en charge par mypy directement et qui prend le pas sur `cache_dir` de `mypy.ini` :
 
-```
+```shell
 export MYPY_CACHE_DIR=/var/tmp/mypy-cache-datagouvfr-data-pipelines
 ```
 
