@@ -6,11 +6,10 @@ import pytest
 from datagouvfr_data_pipelines.data_processing.ess import task_functions
 from datagouvfr_data_pipelines.data_processing.ess.task_functions import (
     COLUMNS,
+    check_for_new_data,
     gather_data,
     get_files_updated_date,
     get_source_urls,
-    normalize_departement_code,
-    normalize_postal_code,
     read_source_file,
 )
 
@@ -18,6 +17,7 @@ HTML = """
 <a href="/system/files/2026-06/Liste2OccIdf_2.xlsx" class="link link--download">Liste 2</a>
 <a href="/system/files/2026-06/Liste1CvlNorHdfPdl_0.xlsx" class="link link--download">Liste 1</a>
 <a href="/system/files/2025-07/FAQ%20-%20Publication%20liste%20LDDS.pdf">FAQ</a>
+<a href="https://www.ess-france.org/system/files/2026-06/Liste2OccIdf_2.xlsx" class="link link--download">Liste 2</a>
 """
 
 
@@ -26,6 +26,11 @@ def test_get_source_urls_returns_absolute_sorted_excel_links():
         "https://www.ess-france.org/system/files/2026-06/Liste1CvlNorHdfPdl_0.xlsx",
         "https://www.ess-france.org/system/files/2026-06/Liste2OccIdf_2.xlsx",
     ]
+
+
+def test_get_source_urls_keeps_absolute_links():
+    url = "https://www.ess-france.org/system/files/2026-06/Liste3.xlsx"
+    assert get_source_urls(f'<a href="{url}">Liste 3</a>') == [url]
 
 
 def test_get_source_urls_fails_without_excel_link():
@@ -50,37 +55,6 @@ def test_get_period_fails_without_month_in_url():
         get_files_updated_date(["https://www.ess-france.org/files/Liste1.xlsx"])
 
 
-@pytest.mark.parametrize(
-    "code, expected",
-    [
-        ("44570", "44570"),
-        ("18000.0", "18000"),
-        ("3000.0", "03000"),
-        ("02870", "02870"),
-        ("0[ND]", "[ND]"),
-        ("[ND]", "[ND]"),
-    ],
-)
-def test_normalize_postal_code(code, expected):
-    assert normalize_postal_code(code) == expected
-
-
-@pytest.mark.parametrize(
-    "code, expected",
-    [
-        ("2", "02"),
-        ("09", "09"),
-        ("021", "21"),
-        ("001", "01"),
-        ("02A", "2A"),
-        ("44", "44"),
-        ("971", "971"),
-    ],
-)
-def test_normalize_departement_code(code, expected):
-    assert normalize_departement_code(code) == expected
-
-
 def test_read_source_file(tmp_path):
     path = tmp_path / "liste.xlsx"
     pd.DataFrame(
@@ -101,9 +75,9 @@ def test_read_source_file(tmp_path):
         "SIREN": "015650955",
         "Nom ou raison sociale de l'entreprise": "IMPRIMERIE COOPERATIVE ",
         "Famille juridique de l'entreprise": "COOPERATIVES",
-        "Code postal": "03000",
+        "Code postal": "3000.0",
         "Libellé de la commune de l'établissement": "MOULINS",
-        "Code du département de l'établissement": "03",
+        "Code du département de l'établissement": "003",
         "Département de l'établissement": "ALLIER",
         "Région de l'établissement": "AUVERGNE RHONE ALPES",
     }
@@ -150,9 +124,38 @@ def test_gather_data_appends_all_files_with_a_single_header(tmp_path, monkeypatc
     )
     monkeypatch.setattr(task_functions, "TMP_FOLDER", f"{tmp_path}/")
     ti = MagicMock()
+    ti.xcom_pull.side_effect = lambda key, task_ids: {
+        "urls": get_source_urls(HTML),
+        "period": "2026-06",
+    }[key]
     gather_data(ti=ti)
-    df = pd.read_csv(tmp_path / task_functions.OUTPUT_FILE, dtype=str)
+    df = pd.read_csv(tmp_path / "entreprises_ess_2026-06.csv", dtype=str)
     assert list(df.columns) == COLUMNS
     # duplicated SIREN are kept as is
     assert list(df["SIREN"]) == ["000000001", "000000002", "000000002"]
-    ti.xcom_push.assert_called_once_with(key="period", value="2026-06")
+
+
+@pytest.mark.parametrize(
+    "published_title, expected",
+    [
+        ("entreprises_ess_2026-05.csv", True),
+        ("entreprises_ess_2026-06.csv", False),
+        ("entreprises_ess.csv", True),
+    ],
+)
+def test_check_for_new_data(monkeypatch, published_title, expected):
+    monkeypatch.setattr(
+        task_functions.requests,
+        "get",
+        lambda url: {task_functions.config["source_page"]: MagicMock(text=HTML)}[url],
+    )
+    local_client = MagicMock()
+    local_client.resource.return_value.title = published_title
+    monkeypatch.setattr(task_functions, "local_client", local_client)
+    ti = MagicMock()
+    assert check_for_new_data(ti=ti) is expected
+    if expected:
+        ti.xcom_push.assert_any_call(key="urls", value=get_source_urls(HTML))
+        ti.xcom_push.assert_any_call(key="period", value="2026-06")
+    else:
+        ti.xcom_push.assert_not_called()

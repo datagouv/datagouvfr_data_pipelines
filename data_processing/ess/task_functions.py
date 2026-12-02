@@ -15,9 +15,9 @@ from datagouvfr_data_pipelines.config import (
 )
 from datagouvfr_data_pipelines.utils.datagouv import local_client
 
+DAG_ID = "data_processing_ess_consolidation"
 DAG_FOLDER = "datagouvfr_data_pipelines/data_processing/"
-TMP_FOLDER = f"{AIRFLOW_DAG_TMP}ess/"
-OUTPUT_FILE = "entreprises_ess.csv"
+TMP_FOLDER = f"{AIRFLOW_DAG_TMP}{DAG_ID}/"
 with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}ess/config.json") as fp:
     config = json.load(fp)
 
@@ -33,8 +33,6 @@ COLUMNS = [
     "Département de l'établissement",
     "Région de l'établissement",
 ]
-POSTAL_CODE = COLUMNS.index("Code postal")
-DEPARTEMENT_CODE = COLUMNS.index("Code du département de l'établissement")
 
 
 def get_source_urls(html: str) -> list[str]:
@@ -64,28 +62,23 @@ def get_files_updated_date(urls: list[str]) -> str:
     return max(periods)
 
 
-def normalize_postal_code(code: str) -> str:
-    """
-    Remove decimal, add trailing zeros and remove the trailing zero for non-diffusibles.
-    "3000.0" -> "03000"
-    "0[ND]" -> "[ND]"
-    """
-    code = re.sub(r"\.0$", "", code.strip())
-    if "[ND]" in code:
-        return "[ND]"
-    return code.zfill(5) if code.isdigit() else code
+def get_output_file(period: str) -> str:
+    """The file name is also the title of the resource on datagouv"""
+    return f"entreprises_ess_{period}.csv"
 
 
-def normalize_departement_code(code: str) -> str:
-    """Source files mix "2", "02", "044" and "02A" for metropolitan departements."""
-    code = code.strip()
-    if len(code) == 3 and code.startswith("0"):
-        code = code[1:]
-    return code.zfill(2)
+def get_published_period() -> str | None:
+    """Return the year-month value of the file currently on datagouv from its title."""
+    resource = local_client.resource(
+        id=config["csv"][AIRFLOW_ENV]["resource_id"],
+        dataset_id=config["csv"][AIRFLOW_ENV]["dataset_id"],
+    )
+    match = re.fullmatch(r"entreprises_ess_(\d{4}-\d{2})\.csv", resource.title)
+    return match.group(1) if match else None
 
 
 def convert_cell_to_str(value) -> str:
-    """Convert any cell to a string, empty cells included."""
+    """Convert any cell to a string."""
     if value is None:
         return ""
     return str(value)
@@ -113,22 +106,39 @@ def read_source_file(path: str) -> Iterator[list[str]]:
             ]
             if not any(values):
                 continue
-            values[POSTAL_CODE] = normalize_postal_code(values[POSTAL_CODE])
-            values[DEPARTEMENT_CODE] = normalize_departement_code(
-                values[DEPARTEMENT_CODE]
-            )
             yield values
     finally:
         wb.close()
 
 
-@task()
-def gather_data(**context):
+def check_for_new_data(**context) -> bool:
+    """
+    The DAG runs weekly but the datagouv ressource is only updated
+    if ESS France publishes files for a new date so we don't overwrite
+    the update date if the underlying data stays the same.
+    """
     r = requests.get(config["source_page"])
     r.raise_for_status()
     urls = get_source_urls(r.text)
+    period = get_files_updated_date(urls)
+    published_period = get_published_period()
+    if published_period and period <= published_period:
+        logging.info(f"No new data: {period} is already published")
+        return False
+    logging.info(f"New data: {period} (published: {published_period})")
+    context["ti"].xcom_push(key="urls", value=urls)
+    context["ti"].xcom_push(key="period", value=period)
+    return True
+
+
+@task()
+def gather_data(**context):
+    urls = context["ti"].xcom_pull(key="urls", task_ids="check_for_new_data")
+    period = context["ti"].xcom_pull(key="period", task_ids="check_for_new_data")
     total = 0
-    with open(TMP_FOLDER + OUTPUT_FILE, "w", encoding="utf8", newline="") as ess_csv:
+    with open(
+        TMP_FOLDER + get_output_file(period), "w", encoding="utf8", newline=""
+    ) as ess_csv:
         writer = csv.writer(ess_csv, lineterminator="\n")
         writer.writerow(COLUMNS)
         for url in urls:
@@ -145,21 +155,21 @@ def gather_data(**context):
             logging.info(f"> {count} rows processed")
             total += count
     logging.info(f"Total: {total} rows processed")
-    context["ti"].xcom_push(key="period", value=get_files_updated_date(urls))
 
 
 @task()
 def publish_on_datagouv(**context):
     """Updating the existing resource. The file is ~120 Mo."""
-    period = context["ti"].xcom_pull(key="period", task_ids="gather_data")
+    period = context["ti"].xcom_pull(key="period", task_ids="check_for_new_data")
+    output_file = get_output_file(period)
     local_client.resource(
         id=config["csv"][AIRFLOW_ENV]["resource_id"],
         dataset_id=config["csv"][AIRFLOW_ENV]["dataset_id"],
     ).update(
-        file_to_upload=TMP_FOLDER + OUTPUT_FILE,
+        file_to_upload=TMP_FOLDER + output_file,
         timeout=600,
         payload={
-            "title": f"entreprises_ess_{period}.csv",
+            "title": output_file,
             "description": (
                 f"Liste des entreprises de l'ESS ({period}), consolidée à partir des "
                 f"[fichiers régionaux publiés par ESS France]({config['source_page']})."
