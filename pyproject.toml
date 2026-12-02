@@ -52,8 +52,12 @@ dependencies = [
 [dependency-groups]
 dev = [
     "aiohttp>=3.13.0",
+    "boto3-stubs==1.43.126",
+    "botocore-stubs==1.43.126",
     "mypy==2.1.0",
+    "pandas-stubs==2.3.3.260113",
     "pre-commit>=4.3.0",
+    "pyarrow-stubs==20.0.0.20260819",
     "pytest==8.3.4",
     "pytest-mock>=3.10.0",
     "python-dateutil>=2.8.0",
@@ -62,10 +66,76 @@ dev = [
     "respx>=0.22.0",
     "ruff==0.15.20",
     "tokenize-rt==3.2.0",
+    "types-geojson==3.3.0.20261122",
+    "types-jsonschema==4.26.0.20261006",
+    "types-markdown==3.11.3.20261122",
+    "types-paramiko==5.1.0.20261125",
     "types-psutil==7.2.2.20260906",
+    "types-psycopg2==2.9.21.20261122",
+    "types-python-dateutil==2.9.0.20261122",
+    "types-pytz==2026.6.0.20261122",
+    "types-pyyaml==6.0.12.20250915",
     "types-redis==4.6.0.20241004",
     "types-requests==2.33.0.20260906",
+    "types-shapely==2.1.0.20261030",
+    "types-tqdm==4.70.0.20261122",
 ]
+
+# mypy configuration (formerly mypy.ini).
+# Single source of truth for mypy options. The pre-commit hook
+# (.pre-commit-config.yaml) no longer passes any rule-altering `args`;
+# everything lives here.
+[tool.mypy]
+python_version = "3.12"
+explicit_package_bases = true
+# The repository root is the datagouvfr_data_pipelines package: mypy is invoked
+# on the package by name (`-p datagouvfr_data_pipelines`), and the package
+# parent must be on the search path for internal `from datagouvfr_data_pipelines...`
+# imports to resolve. $MYPY_CONFIG_FILE_DIR is expanded by mypy relative to this
+# configuration file (pyproject.toml, so relative to the repo root); these paths
+# therefore work no matter where mypy is invoked from.
+mypy_path = "$MYPY_CONFIG_FILE_DIR/.."
+# Keep the cache inside the repo. This is safe as long as the checkout lives on
+# local disk (which is the case in CI: CircleCI runs on a fresh container).
+# ($MYPY_CONFIG_FILE_DIR below is a mypy-defined placeholder expanded to this
+# ini's directory — not an env var you set.) On a worktree on a network mount
+# (e.g. SSHFS), mypy's cache mmap can randomly crash with a SIGBUS
+# (`INTERNAL ERROR`)  ; in that case set the `MYPY_CACHE_DIR` *environment*
+# variable to a path on local disk — it takes precedence over this config.
+# See README, section « Linting ».
+cache_dir = "$MYPY_CONFIG_FILE_DIR/.mypy_cache"
+
+# Third-party libraries that ship no type information (no stubs, no `py.typed`).
+# Typing on OUR code stays strict: only these external imports are unchecked.
+# A trailing `.*` matches the package and all its submodules.
+[[tool.mypy.overrides]]
+module = [
+    "datagouv.*",
+    "emails.*",
+    "feedgen.*",
+    "frontmatter.*",
+    "geoparquet_io.*",
+    "langdetect.*",
+    "papermill.*",
+    "table_schema_to_markdown.*",
+]
+ignore_missing_imports = true
+
+# Pytest configuration (formerly pytest.ini).
+[tool.pytest.ini_options]
+# Several test files are named test_task_functions.py in different folders.
+# importlib mode imports each by its full path, avoiding module-name clashes.
+# All warnings are promoted to errors so any deprecation (e.g. pandas setting
+# an item of incompatible dtype) fails the run in CI and locally instead of
+# being silently logged.
+addopts = "--import-mode=importlib -W error"
+# The repository is the datagouvfr_data_pipelines namespace package: its parent
+# must be importable for `from datagouvfr_data_pipelines... import ...`.
+pythonpath = [".."]
+# Only these directories are collected by a bare `pytest`. Add any new test
+# directory here (e.g. schema/ if tests are added under schema/), otherwise it
+# will be silently ignored.
+testpaths = ["data_processing", "dgv", "utils", "meta"]
 
 # Ruff configuration — the single source of truth for linting rules.
 # It is read both by the pre-commit hook (`ruff-check`) and by the CLI
@@ -88,6 +158,9 @@ lint.ignore = ["D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107"]
 #     style: it adds the colons but keeps the underlines (`-------`) and the
 #     `Parameters` section. Conversion is done by hand.
 lint.pydocstyle.convention = "google"
+
+[tool.setuptools]
+packages = []
 
 [tool.uv]
 package = false

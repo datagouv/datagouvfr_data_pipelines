@@ -79,9 +79,10 @@ Run the whole suite with a single command, from the repository root:
 uv run pytest -v
 ```
 
-`pytest.ini` declares the test folders (`data_processing`, `dgv`, `utils`)
-and the `pythonpath` needed for absolute imports. The root `conftest.py`
-provides the shared stubs (Airflow, external clients) to all suites.
+`pyproject.toml` (section `[tool.pytest.ini_options]`) declares the test
+folders (`data_processing`, `dgv`, `utils`, `meta`) and the `pythonpath`
+needed for absolute imports. The root `conftest.py` provides the shared stubs
+(Airflow, external clients) to all suites.
 
 ## Contributing
 
@@ -92,6 +93,14 @@ uv run pre-commit install
 ```
 
 Once this is done, formatting, linting (including import sorting) and type checking are verified automatically before each commit.
+
+If the repository is **on a network mount** (e.g. SSHFS, NFS), mypy may randomly fail at startup (sigsegv / `INTERNAL ERROR`) because of its cache: by default it is written inside the repository (`$MYPY_CONFIG_FILE_DIR/.mypy_cache`), which works on a local disk but not on a network mount. The fix is to move this cache to the local disk with the `MYPY_CACHE_DIR` environment variable, which mypy supports natively and which takes precedence over `cache_dir` in the `[tool.mypy]` section of `pyproject.toml`:
+
+```shell
+export MYPY_CACHE_DIR=/var/tmp/mypy-cache-datagouvfr-data-pipelines
+```
+
+Simply add this line to your shell profile (`.zshrc`, `.bashrc`, …) to make it permanent.
 
 <details><summary>Example pre-commit output</summary>
 On the first `commit` after installation, pre-commit should run:

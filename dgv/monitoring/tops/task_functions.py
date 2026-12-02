@@ -165,14 +165,17 @@ def get_top(date: str, period: str, _type: str, title: str, **context):
     context["ti"].xcom_push(key=f"top_{_type}_dict", value=mydict)
 
 
-def get_stats(dates: list[datetime], period: str) -> tuple[list, list, list]:
+def get_stats(dates: pd.DatetimeIndex, period: str) -> tuple[list, list, list]:
     pageviews = []
     uniq_pageviews = []
     downloads = []
     for d in dates:
         start_date = datetime.strptime(str(d)[:10], "%Y-%m-%d")
         if period in ["month", "year"]:
-            end_date = start_date + relativedelta(**{f"{period}s": 1})
+            if period == "month":
+                end_date = start_date + relativedelta(months=1)
+            else:
+                end_date = start_date + relativedelta(years=1)
             matomodate = (
                 start_date.strftime("%Y-%m-%d") + "," + end_date.strftime("%Y-%m-%d")
             )
