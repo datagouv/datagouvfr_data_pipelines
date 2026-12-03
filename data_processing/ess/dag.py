@@ -1,4 +1,5 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
@@ -14,7 +15,7 @@ from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
 with DAG(
     dag_id=DAG_ID,
     schedule="0 6 * * 0",
-    start_date=datetime(2026, 12, 3, tzinfo=timezone.utc),
+    start_date=datetime(2026, 12, 3, tzinfo=ZoneInfo("Europe/Paris")),
     dagrun_timeout=timedelta(minutes=30),
     tags=["data_processing", "consolidation", "entreprises"],
     catchup=False,

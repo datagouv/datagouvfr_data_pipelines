@@ -1,6 +1,7 @@
 from io import BytesIO
 from unittest.mock import MagicMock
 
+import openpyxl
 import pandas as pd
 import pytest
 from datagouvfr_data_pipelines.data_processing.ess import task_functions
@@ -55,20 +56,28 @@ def test_get_period_fails_without_month_in_url():
         get_files_updated_date(["https://www.ess-france.org/files/Liste1.xlsx"])
 
 
-def test_read_source_file(tmp_path):
+SOURCE_ROW = {
+    "N°SIREN": ["015650955"],
+    "Nom ou raison sociale de l'entreprise": ["IMPRIMERIE COOPERATIVE "],
+    "Famille juridique de l'entreprise": ["COOPERATIVES"],
+    "Libellé de la commune de l'établissement": ["MOULINS"],
+    "Code postal": ["3000.0"],
+    "Code du département de l'établissement": ["003"],
+    "Département de l'établissement": ["ALLIER"],
+    "Région de l'établissement": ["AUVERGNE RHONE ALPES"],
+}
+
+
+@pytest.mark.parametrize(
+    "source_columns",
+    [list(SOURCE_ROW), list(reversed(SOURCE_ROW))],
+    ids=["source_order", "reversed_order"],
+)
+def test_read_source_file(tmp_path, source_columns):
     path = tmp_path / "liste.xlsx"
-    pd.DataFrame(
-        {
-            "N°SIREN": ["015650955"],
-            "Nom ou raison sociale de l'entreprise": ["IMPRIMERIE COOPERATIVE "],
-            "Famille juridique de l'entreprise": ["COOPERATIVES"],
-            "Libellé de la commune de l'établissement": ["MOULINS"],
-            "Code postal": ["3000.0"],
-            "Code du département de l'établissement": ["003"],
-            "Département de l'établissement": ["ALLIER"],
-            "Région de l'établissement": ["AUVERGNE RHONE ALPES"],
-        }
-    ).to_excel(path, index=False, sheet_name="Liste")
+    pd.DataFrame({column: SOURCE_ROW[column] for column in source_columns}).to_excel(
+        path, index=False, sheet_name="Liste"
+    )
     rows = list(read_source_file(str(path)))
     assert len(rows) == 1
     assert dict(zip(COLUMNS, rows[0])) == {
@@ -83,9 +92,23 @@ def test_read_source_file(tmp_path):
     }
 
 
-def test_read_source_file_fails_on_unexpected_columns(tmp_path):
+@pytest.mark.parametrize(
+    "header",
+    [
+        [*SOURCE_ROW, "Autre"],
+        list(SOURCE_ROW)[:-1],
+        [*SOURCE_ROW, "Code postal"],
+        ["SIRENE", *list(SOURCE_ROW)[1:]],
+    ],
+    ids=["extra", "missing", "duplicated", "renamed"],
+)
+def test_read_source_file_fails_on_unexpected_columns(tmp_path, header):
     path = tmp_path / "liste.xlsx"
-    pd.DataFrame({"N°SIREN": ["015650955"], "Autre": ["x"]}).to_excel(path, index=False)
+    # pandas renames duplicated columns so the header is written with openpyxl
+    wb = openpyxl.Workbook()
+    wb.active.append(header)
+    wb.active.append(["x"] * len(header))
+    wb.save(path)
     with pytest.raises(ValueError):
         list(read_source_file(str(path)))
 
@@ -149,9 +172,9 @@ def test_check_for_new_data(monkeypatch, published_title, expected):
         "get",
         lambda url: {task_functions.config["source_page"]: MagicMock(text=HTML)}[url],
     )
-    local_client = MagicMock()
-    local_client.resource.return_value.title = published_title
-    monkeypatch.setattr(task_functions, "local_client", local_client)
+    publish_client = MagicMock()
+    publish_client.resource.return_value.title = published_title
+    monkeypatch.setattr(task_functions, "publish_client", publish_client)
     ti = MagicMock()
     assert check_for_new_data(ti=ti) is expected
     if expected:

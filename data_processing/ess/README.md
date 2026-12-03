@@ -24,6 +24,6 @@ Le DAG s'arrête sans rien publier si cette période n'est pas plus récente que
 Les lignes des classeurs sont concaténées sans dédoublonnage, avec la logique suivante :
 
 - seule la première feuille de chaque classeur est lue (son nom varie selon les fichiers : `Sheet1`, `Liste`)
-- les colonnes doivent être les mêmes dans tous les classeurs, sinon le traitement échoue
+- les colonnes doivent être les mêmes dans tous les classeurs, dans n'importe quel ordre, sans colonne en trop, manquante ou en double, sinon le traitement échoue
 - les colonnes reprennent les noms et l'ordre du [CSV publié auparavant par ESS France](https://www.data.gouv.fr/datasets/liste-des-entreprises-de-less).
 - toutes les valeurs sont lues comme du texte et reprises telles quelles, sans aucun nettoyage
