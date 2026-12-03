@@ -185,26 +185,15 @@ def update_tree():
             )
         ]
     )
-    # getting current tree
-    tree = requests.get(
-        "https://www.data.gouv.fr/api/1/datasets/r/ab77c9d0-3db4-4c2f-ae56-5a52ae824eeb"
-    ).json()
-    # removing runs that have been deleted since last DAG run
-    to_delete = [
-        k for k in tree["pnt"] if k not in [r.split("/")[1] for r in current_runs]
-    ]
-    for run in to_delete:
-        print(f"> Deleting {run}")
-        del tree["pnt"][run]
-    # getting tree for each new run
-    to_add = [
-        r.split("/")[1] for r in current_runs if r.split("/")[1] not in tree["pnt"]
-    ]
-    for run in to_add:
+    # the S3 archive is the source of truth: the tree is rebuilt from scratch
+    # each run, so it always matches the current state of the bucket
+    tree: dict = {"pnt": {}}
+    for pref in current_runs:
+        run = pref.split("/")[1]
         print(f"> Adding {run}")
         run_tree = build_tree(
             s3_pnt.get_files_from_prefix(
-                prefix=f"pnt/{run}/",
+                prefix=pref,
                 ignore_airflow_env=True,
             )
         )
