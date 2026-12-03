@@ -16,9 +16,10 @@ from datagouvfr_data_pipelines.config import (
 from datagouvfr_data_pipelines.utils.datagouv import local_client
 
 DAG_ID = "data_processing_ess_consolidation"
-DAG_FOLDER = "datagouvfr_data_pipelines/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}{DAG_ID}/"
-with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}ess/config.json") as fp:
+with open(
+    f"{AIRFLOW_DAG_HOME}datagouvfr_data_pipelines/data_processing/ess/config.json"
+) as fp:
     config = json.load(fp)
 
 # Same columns and order as the CSV previously published by ESS France
@@ -36,7 +37,7 @@ COLUMNS = [
 
 
 def get_source_urls(html: str) -> list[str]:
-    """The data is split in several regional Excel files"""
+    """Return the Excel files URLs, the data is split in several regional files."""
     urls = sorted(
         {
             urljoin(config["source_page"], href)
@@ -49,21 +50,21 @@ def get_source_urls(html: str) -> list[str]:
 
 
 def get_files_updated_date(urls: list[str]) -> str:
-    """
-    Return the most recent uploaded dates.
+    """Return the most recent uploaded date (yyyy-mm).
+
     Dates are extracted from the file names, e.g. /system/files/2026-06/Liste1CvlNorHdfPdl_0.xlsx
     """
     periods = []
     for url in urls:
-        match = re.search(r"/(\d{4}-\d{2})/[^/]+$", url)
+        match = re.search(r"/(?P<date>\d{4}-\d{2})/[^/]+$", url)
         if not match:
             raise ValueError(f"No year and month found in {url}")
-        periods.append(match.group(1))
+        periods.append(match.group("date"))
     return max(periods)
 
 
 def get_output_file(period: str) -> str:
-    """The file name is also the title of the resource on datagouv"""
+    """The file name is also the title of the resource on datagouv."""
     return f"entreprises_ess_{period}.csv"
 
 
@@ -73,8 +74,8 @@ def get_published_period() -> str | None:
         id=config["csv"][AIRFLOW_ENV]["resource_id"],
         dataset_id=config["csv"][AIRFLOW_ENV]["dataset_id"],
     )
-    match = re.fullmatch(r"entreprises_ess_(\d{4}-\d{2})\.csv", resource.title)
-    return match.group(1) if match else None
+    match = re.fullmatch(r"entreprises_ess_(?P<date>\d{4}-\d{2})\.csv", resource.title)
+    return match.group("date") if match else None
 
 
 def convert_cell_to_str(value) -> str:
@@ -85,8 +86,8 @@ def convert_cell_to_str(value) -> str:
 
 
 def read_source_file(path: str) -> Iterator[list[str]]:
-    """
-    Yield the rows of the first sheet, in the order of COLUMNS.
+    """Yield the rows of the first sheet, in the order of COLUMNS.
+
     The sheet is streamed so that the whole file is never loaded in memory.
     """
     wb = openpyxl.load_workbook(path, read_only=True)
@@ -112,8 +113,9 @@ def read_source_file(path: str) -> Iterator[list[str]]:
 
 
 def check_for_new_data(**context) -> bool:
-    """
-    The DAG runs weekly but the datagouv ressource is only updated
+    """Return True if ESS France published files for a new period.
+
+    The DAG runs weekly but the datagouv resource is only updated
     if ESS France publishes files for a new date so we don't overwrite
     the update date if the underlying data stays the same.
     """
