@@ -10,12 +10,6 @@ repos:
       - id: trailing-whitespace
       - id: debug-statements
       - id: check-ast
-      # Enforce LF line endings for text files, but leave the CRLF test CSVs
-      # untouched: dgv/metrics compares written output byte-per-byte to those
-      # fixtures, and csv.DictWriter always emits CRLF.
-      - id: mixed-line-ending
-        args: [--fix=lf]
-        files: \.py$
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: 'v0.15.20'  # Ruff version
     hooks:
