@@ -182,3 +182,19 @@ def test_check_for_new_data(monkeypatch, published_title, expected):
         ti.xcom_push.assert_any_call(key="period", value="2026-06")
     else:
         ti.xcom_push.assert_not_called()
+
+
+def test_check_for_new_data_with_force_rebuild(monkeypatch):
+    monkeypatch.setattr(
+        task_functions.requests,
+        "get",
+        lambda url: {task_functions.config["source_page"]: MagicMock(text=HTML)}[url],
+    )
+    monkeypatch.setattr(task_functions, "force_rebuild_requested", lambda dag_run: True)
+    publish_client = MagicMock()
+    monkeypatch.setattr(task_functions, "publish_client", publish_client)
+    ti = MagicMock()
+    assert check_for_new_data(ti=ti, dag_run=MagicMock()) is True
+    publish_client.resource.assert_not_called()
+    ti.xcom_push.assert_any_call(key="urls", value=get_source_urls(HTML))
+    ti.xcom_push.assert_any_call(key="period", value="2026-06")

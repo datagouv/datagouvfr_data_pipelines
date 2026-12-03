@@ -15,6 +15,7 @@ from datagouvfr_data_pipelines.config import (
     AIRFLOW_ENV,
 )
 from datagouvfr_data_pipelines.utils.datagouv import demo_client, local_client
+from datagouvfr_data_pipelines.utils.tasks import force_rebuild_requested
 
 DAG_ID = "data_processing_ess_consolidation"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}{DAG_ID}/"
@@ -132,11 +133,12 @@ def check_for_new_data(**context) -> bool:
     r.raise_for_status()
     urls = get_source_urls(r.text)
     period = get_files_updated_date(urls)
-    published_period = get_published_period()
-    if published_period and period <= published_period:
-        logging.info(f"No new data: {period} is already published")
-        return False
-    logging.info(f"New data: {period} (published: {published_period})")
+    if not force_rebuild_requested(context.get("dag_run")):
+        published_period = get_published_period()
+        if published_period and period <= published_period:
+            logging.info(f"No new data: {period} is already published")
+            return False
+        logging.info(f"New data: {period} (published: {published_period})")
     context["ti"].xcom_push(key="urls", value=urls)
     context["ti"].xcom_push(key="period", value=period)
     return True

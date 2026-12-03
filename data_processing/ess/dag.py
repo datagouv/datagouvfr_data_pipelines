@@ -10,7 +10,10 @@ from datagouvfr_data_pipelines.data_processing.ess.task_functions import (
     gather_data,
     publish_on_datagouv,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouvfr_data_pipelines.utils.tasks import (
+    clean_up_folder,
+    force_rebuild_params,
+)
 
 with DAG(
     dag_id=DAG_ID,
@@ -19,6 +22,9 @@ with DAG(
     dagrun_timeout=timedelta(minutes=30),
     tags=["data_processing", "consolidation", "entreprises"],
     catchup=False,
+    params=force_rebuild_params(
+        "Rebuild and publish the file even if its period is already published."
+    ),
     max_active_runs=1,
     default_args={
         "retries": 1,

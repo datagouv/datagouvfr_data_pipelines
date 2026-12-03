@@ -18,6 +18,7 @@ Le traitement récupère tous les liens `.xlsx` de la page source puis construit
 Le CSV est uploadé sur la ressource existante du jeu de données dédié.
 Le nom du fichier et le titre de la ressource mentionnent l'année et le mois présents dans le chemin des fichiers sources, e.g. : `/system/files/2026-06/Liste1CvlNorHdfPdl_0.xlsx` donne `entreprises_ess_2026-06.csv`.
 Le DAG s'arrête sans rien publier si cette période n'est pas plus récente que celle du titre de la ressource publiée afin de ne pas modifier la date de mise à jour du jeu de données sans nouvelles données.
+Le paramètre `force_rebuild`, à cocher au lancement manuel du DAG, ignore ce contrôle pour reconstruire et republier le fichier.
 
 ## Transformations
 
