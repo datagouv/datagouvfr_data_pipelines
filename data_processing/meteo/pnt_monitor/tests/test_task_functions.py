@@ -28,9 +28,7 @@ def _file(run: str, paquet: str = "arome-om") -> str:
 
 
 def _expected_run_subtree(run: str) -> dict:
-    return {
-        "arome-om": {"ANTIL": {"0025": {"HP1": [_file(run).split("/")[-1]]}}}
-    }
+    return {"arome-om": {"ANTIL": {"0025": {"HP1": [_file(run).split("/")[-1]]}}}}
 
 
 def _run_update_tree(current_runs, files_by_pref) -> dict:
