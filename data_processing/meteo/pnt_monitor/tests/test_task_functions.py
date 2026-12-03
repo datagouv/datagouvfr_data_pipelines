@@ -7,6 +7,9 @@ match the current state of the bucket even if the published tree is missing or
 stale.
 """
 
+import json
+import os
+from datetime import datetime
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -18,6 +21,12 @@ _RUN1 = "2024-10-09T18:00:00Z"
 _RUN2 = "2024-10-10T06:00:00Z"
 _PREF1 = f"pnt/{_RUN1}/"
 _PREF2 = f"pnt/{_RUN2}/"
+
+
+class _FakeDatetime:
+    @classmethod
+    def today(cls):
+        return datetime(2024, 10, 12, 8, 0, 0)
 
 
 def _file(run: str, paquet: str = "arome-om") -> str:
@@ -82,3 +91,56 @@ def test_build_tree_nests_files_under_run_and_paquet(paths, expected_paquet):
 
     assert list(tree["pnt"]) == [_RUN1]
     assert expected_paquet in tree["pnt"][_RUN1]
+
+
+@pytest.fixture
+def dummy_tree():
+    return {"pnt": {_RUN1: _expected_run_subtree(_RUN1)}}
+
+
+@pytest.fixture
+def patched_dump_and_send_tree(monkeypatch, tmp_path, dummy_tree):
+    tree_path = tmp_path / "pnt_tree.json"
+    monkeypatch.setattr(task_functions, "pnt_tree_path", str(tree_path))
+    monkeypatch.setattr(task_functions, "update_tree", lambda: dummy_tree)
+    monkeypatch.setattr(task_functions, "datetime", _FakeDatetime)
+    monkeypatch.setattr(task_functions, "local_client", MagicMock())
+    return tree_path
+
+
+def test_dump_and_send_tree_uploads_and_deletes_file(patched_dump_and_send_tree):
+    tree_path = patched_dump_and_send_tree
+    tree_path.write_text("{}")
+
+    task_functions.dump_and_send_tree()
+
+    resource = task_functions.local_client.resource.return_value
+    resource.update.assert_called_once_with(
+        file_to_upload=str(tree_path),
+        payload={"title": "Arborescence des dossiers sur le dépôt"},
+    )
+    dataset = task_functions.local_client.dataset.return_value
+    dataset.update.assert_called_once_with(
+        payload={
+            "temporal_coverage": {
+                "start": _RUN1[:-1] + ".000000+00:00",
+                "end": "2024-10-12T08:00:00.000000Z",
+            },
+            "tags": ["hvd", "meteorologiques", "meteodatagouvfr", "pnt"],
+        },
+    )
+    assert not os.path.exists(tree_path)
+
+
+def test_dump_and_send_tree_writes_tree_to_disk(
+    monkeypatch,
+    patched_dump_and_send_tree,
+):
+    tree_path = patched_dump_and_send_tree
+    monkeypatch.setattr(task_functions.os, "remove", lambda *a, **k: None)
+
+    task_functions.dump_and_send_tree()
+
+    assert json.loads(tree_path.read_text())["pnt"] == {
+        _RUN1: _expected_run_subtree(_RUN1)
+    }
