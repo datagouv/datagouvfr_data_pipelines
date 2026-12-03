@@ -1,0 +1,2 @@
+# Normalize line endings of Python files to LF.
+*.py text eol=lf
