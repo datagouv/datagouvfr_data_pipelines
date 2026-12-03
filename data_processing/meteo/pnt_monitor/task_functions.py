@@ -4,6 +4,7 @@
 
 
 import json
+import os
 import re
 from collections import defaultdict
 from datetime import datetime, timedelta
@@ -22,6 +23,7 @@ from datagouvfr_data_pipelines.utils.s3 import S3Client, S3ClientKwargs
 from datagouvfr_data_pipelines.utils.tchap import send_message
 
 too_old_filename = "too_old.json"
+pnt_tree_path = AIRFLOW_DAG_TMP + "pnt_tree.json"
 s3_client_kwargs: S3ClientKwargs = {
     "bucket": S3_BUCKET_PNT,
     "conn_name": "S3_OVH_RBX",
@@ -185,26 +187,15 @@ def update_tree():
             )
         ]
     )
-    # getting current tree
-    tree = requests.get(
-        "https://www.data.gouv.fr/api/1/datasets/r/ab77c9d0-3db4-4c2f-ae56-5a52ae824eeb"
-    ).json()
-    # removing runs that have been deleted since last DAG run
-    to_delete = [
-        k for k in tree["pnt"] if k not in [r.split("/")[1] for r in current_runs]
-    ]
-    for run in to_delete:
-        print(f"> Deleting {run}")
-        del tree["pnt"][run]
-    # getting tree for each new run
-    to_add = [
-        r.split("/")[1] for r in current_runs if r.split("/")[1] not in tree["pnt"]
-    ]
-    for run in to_add:
+    # the S3 archive is the source of truth: the tree is rebuilt from scratch
+    # each run, so it always matches the current state of the bucket
+    tree: dict = {"pnt": {}}
+    for pref in current_runs:
+        run = pref.split("/")[1]
         print(f"> Adding {run}")
         run_tree = build_tree(
             s3_pnt.get_files_from_prefix(
-                prefix=f"pnt/{run}/",
+                prefix=pref,
                 ignore_airflow_env=True,
             )
         )
@@ -236,7 +227,7 @@ def dump_and_send_tree() -> None:
     tree = update_tree()
     # runs look like this 2024-10-09T18:00:00Z
     oldest = sorted([run[:-1] for run in tree["pnt"]])[0]
-    with open("./pnt_tree.json", "w") as f:
+    with open(pnt_tree_path, "w") as f:
         json.dump(tree, f)
 
     local_client.resource(
@@ -247,9 +238,10 @@ def dump_and_send_tree() -> None:
             "filetype": "file"
         },  # to be able to update the file without fetching
     ).update(
-        file_to_upload="./pnt_tree.json",
+        file_to_upload=pnt_tree_path,
         payload={"title": "Arborescence des dossiers sur le dépôt"},
     )
+    os.remove(pnt_tree_path)
     local_client.dataset("66d02b7174375550d7b10f3f", fetch=False).update(
         payload={
             "temporal_coverage": {
