@@ -141,6 +141,35 @@ uv run ruff check --fix && uv run ruff format
 uv run mypy .
 ```
 
+## Releasing
+
+Releases are handled by [`tag-version.sh`](./tag-version.sh), an adaptation of
+[the same tool used by udata](https://github.com/opendatateam/udata/blob/main/tag-version.sh)
+(adapted from `hydra`) to this repository.
+
+You release **on `main`**, on a clean and up-to-date working copy. Pick the next
+version (semver) and run:
+
+```shell
+./tag-version.sh 0.1.0 --dry-run
+```
+
+to preview, then without `--dry-run` to release. The script:
+
+- collects the [Conventional Commits](https://www.conventionalcommits.org/) since
+  the previous tag;
+- prepends the corresponding entry to [`CHANGELOG.md`](./CHANGELOG.md), the
+  description of the new entry being the list of commits (PR numbers link to the
+  pull requests that produced them);
+- commits the version bump (`Bump version 0.1.0`), creating the tag and pushing
+  it to `main`;
+- creates the GitHub release from the tag, reusing the changelog entry as
+  description.
+
+Deployment relies on that tag: `datagouv/data-engineering-stack` pulls this
+repository and checks out the pinned version in its own `setup.sh`, so a release
+simply consists in tagging and publishing the release notes above.
+
 ## CI
 
 CI runs on [Circle CI](https://app.circleci.com/projects/github/datagouv/datagouvfr_data_pipelines), see [.circleci/config.yml](./.circleci/config.yml). There are no GitHub Actions. The `lint` job replays the local pre-commit hooks, the `test` job runs the whole suite with `pytest`, and the `dag-imports` job checks that the DAGs import correctly.
