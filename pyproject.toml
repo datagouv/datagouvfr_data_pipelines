@@ -38,7 +38,7 @@ dependencies = [
     "requests==2.33.1",
     "sentry-sdk==2.22.0",  # not used by this repo, is this needed for Airflow Sentry integration?
     "shapely==2.0.7",
-    "sqlalchemy==2.0.48",  # not imported by this repo
+    "sqlalchemy==2.0.48",  # not imported by the repo, but required by apache-airflow-core (sqlalchemy[asyncio]); pinned to freeze the Airflow-internal version
     "table-schema-to-markdown==0.4.13",
     "tenacity==9.0.0",
     "unidecode==1.3.8",
