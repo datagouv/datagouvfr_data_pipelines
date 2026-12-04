@@ -88,6 +88,7 @@ def metadata_to_send(base_unpkg_decoupage_administratif, title, basename_no_ext,
     output.append(
         {
             "title": title,
+            "description": title,
             "url": url,
             "filesize": size,
             "type": type_file,
@@ -173,6 +174,7 @@ def update_create_resources():
             payload = {
                 "url": res.get("url"),
                 "title": title,
+                "description": res.get("description", title),
                 "filesize": res.get("filesize"),
                 "format": res.get("format"),
                 "mime": res.get("mime"),
@@ -185,6 +187,7 @@ def update_create_resources():
             payload = {
                 "url": res.get("url"),
                 "title": title,
+                "description": res.get("description", title),
                 "filesize": res.get("filesize"),
                 "format": res.get("format"),
                 "mime": res.get("mime"),

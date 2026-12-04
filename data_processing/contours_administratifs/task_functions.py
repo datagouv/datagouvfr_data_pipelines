@@ -138,6 +138,7 @@ def update_create_resources():
             payload = {
                 "url": res.get("url"),
                 "title": res.get("title"),
+                "description": res.get("description", res.get("title")),
                 "filesize": res.get("filesize"),
                 "format": res.get("format"),
                 "mime": res.get("mime"),
@@ -150,6 +151,7 @@ def update_create_resources():
             payload = {
                 "url": res.get("url"),
                 "title": res.get("title"),
+                "description": res.get("description", res.get("title")),
                 "filesize": res.get("filesize"),
                 "format": res.get("format"),
                 "mime": res.get("mime"),
