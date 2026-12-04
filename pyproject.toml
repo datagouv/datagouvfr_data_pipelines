@@ -19,7 +19,7 @@ dependencies = [
     "geojson==3.2.0",
     "geoparquet-io==0.2.0",
     "gitpython==3.1.27",
-    "ipykernel==6.29.5",  # not imported by this repo
+    "ipykernel==6.29.5",  # runtime kernel for papermill notebook execution (utils/notebook.py), not imported by the repo
     "jsonschema==4.23.0",
     "langdetect==1.0.9",
     "markdown==3.10.2",
