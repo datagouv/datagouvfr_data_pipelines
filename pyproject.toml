@@ -1,5 +1,9 @@
 [project]
 name = "datagouvfr-data-pipelines"
+# Informational only: this repo is not built nor published
+# (`[tool.uv] package = false`), releases are tag-based and driven by
+# `tag-version.sh` (see README "Releasing"). This field is never bumped: it has
+# no relation with the version of a release.
 version = "0.1.0"
 description = "data.gouv.fr Data Pipelines"
 readme = "README.md"
