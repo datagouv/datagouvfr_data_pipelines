@@ -14,7 +14,6 @@ dependencies = [
     "datagouv-client==0.3.2",
     "duckdb==1.4.1",
     "emails==0.6",
-    "faust-cchardet==2.1.19",  # not imported by this repo
     "feedgen==1.0.0",
     "frictionless==5.18.0",
     "geojson==3.2.0",
