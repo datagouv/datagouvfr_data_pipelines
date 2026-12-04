@@ -81,75 +81,81 @@ def npm_package_latest_version_for_years():
 
 NPM_PACKAGE_VERSIONS = npm_package_latest_version_for_years()
 
+def metadata_to_send(base_unpkg_decoupage_administratif, title, basename_no_ext, type_file, mime_file, format_file, year, priority, version):
+    url = f"{base_unpkg_decoupage_administratif}@{version}/data/{basename_no_ext}.json"
+    response = requests.get(url, stream=True, headers={"Accept-Encoding": None})
+    size = response.headers.get("Content-Length", None)
+    output.append(
+        {
+            "title": title,
+            "url": url,
+            "filesize": size,
+            "type": type_file,
+            "mime": mime_file,
+            "format": format_file,
+            "year": year,
+            "priority": priority,
+        }
+    )
 
 def generate_files_infos_decoupage_administratif():
     output = []
     priority_by_type = {
         i: float((idx + 1) * 10) for idx, i in enumerate(reversed(commons_dict.keys()))
     }
+    mime_file = "application/json"
+    format_file = "json"
     for year, version in NPM_PACKAGE_VERSIONS.items():
         type_file = "main" if LATEST_YEAR in year else "other"
-        mime_file = "application/json"
-        format_file = "json"
         if version == "0.8.0":
             priority = priority_by_type["epci"] + 1 / float(2020)
             mytitle = "Données EPCI 2020"
-            url = f"{base_unpkg_decoupage_administratif}@{version}/data/epci.json"
-            response = requests.get(url, stream=True, headers={"Accept-Encoding": None})
-            mysize = response.headers.get("Content-Length", None)
             output.append(
-                {
-                    "title": mytitle,
-                    "url": url,
-                    "filesize": mysize,
-                    "type": type_file,
-                    "mime": mime_file,
-                    "format": format_file,
-                    "year": year,
-                    "priority": priority,
-                }
+                metadata_to_send(
+                    base_unpkg_decoupage_administratif,
+                    mytitle,
+                    'epci',
+                    type_file,
+                    mime_file,
+                    format_file,
+                    year,
+                    priority,
+                    version
+                )
             )
         elif int(year) >= 2023:
             for name in reversed(commons + ["ept"]):
                 priority = priority_by_type[name] + 1 / float(year)
-                url = f"{base_unpkg_decoupage_administratif}@{version}/data/{name}.json"
                 mytitle = f"Données {commons_dict[name]} {year}"
-                response = requests.get(
-                    url, stream=True, headers={"Accept-Encoding": None}
-                )
-                mysize = response.headers.get("Content-Length", None)
                 output.append(
-                    {
-                        "title": mytitle,
-                        "url": url,
-                        "filesize": mysize,
-                        "type": type_file,
-                        "mime": mime_file,
-                        "format": format_file,
-                        "year": year,
-                        "priority": priority,
-                    }
+                    metadata_to_send(
+                        base_unpkg_decoupage_administratif,
+                        mytitle,
+                        name,
+                        type_file,
+                        mime_file,
+                        format_file,
+                        year,
+                        priority,
+                        version
+                    )
                 )
         else:
             for name in reversed(commons):
                 priority = priority_by_type[name] + 1 / float(year)
-                url = f"{base_unpkg_decoupage_administratif}@{version}/data/{name}.json"
                 mytitle = f"Données {commons_dict[name]} {year}"
-                response = requests.get(
-                    url, stream=True, headers={"Accept-Encoding": None}
-                )
-                mysize = response.headers.get("Content-Length", None)
                 output.append(
-                    {
-                        "title": mytitle,
-                        "url": url,
-                        "filesize": mysize,
-                        "type": type_file,
-                        "mime": mime_file,
-                        "format": format_file,
-                        "year": year,
-                        "priority": priority,
-                    }
+                    metadata_to_send(
+                        base_unpkg_decoupage_administratif,
+                        mytitle,
+                        name,
+                        type_file,
+                        mime_file,
+                        format_file,
+                        year,
+                        priority,
+                        version
+                    )
                 )
     return output
 
@@ -161,11 +167,12 @@ RESSOURCES_UNPKG = generate_files_infos_decoupage_administratif()
 def update_create_resources():
     urls_res_dataset = {res.title: res for res in dataset.resources}
     for res in RESSOURCES_UNPKG:
-        if res.get("title") in urls_res_dataset:
+        title = res.get("title")
+        if title in urls_res_dataset:
             logging.info("Existing ressource. Only update")
             payload = {
                 "url": res.get("url"),
-                "title": res.get("title"),
+                "title": title,
                 "filesize": res.get("filesize"),
                 "format": res.get("format"),
                 "mime": res.get("mime"),
@@ -174,10 +181,10 @@ def update_create_resources():
             logging.info(json.dumps(payload))
             urls_res_dataset[res.get("title")].update(payload)
         else:
-            logging.info("Create new ressource", res.get("url"))
+            logging.info("Create new ressource %s", res.get("url"))
             payload = {
                 "url": res.get("url"),
-                "title": res.get("title"),
+                "title": title,
                 "filesize": res.get("filesize"),
                 "format": res.get("format"),
                 "mime": res.get("mime"),

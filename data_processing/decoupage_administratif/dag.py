@@ -18,7 +18,7 @@ default_args = {
 
 with DAG(
     dag_id=DAG_NAME,
-    schedule="0 0 1 * *",
+    schedule=None,
     start_date=datetime(2026, 5, 11),
     dagrun_timeout=timedelta(minutes=240),
     tags=["decoupage-administratif", "resources", "datagouv"],
