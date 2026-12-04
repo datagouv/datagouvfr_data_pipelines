@@ -7,7 +7,7 @@ authors = [{ name = "Opendata Team", email = "opendatateam@data.gouv.fr" }]
 requires-python = ">=3.12"
 # Runtime dependencies of the DAGs.
 dependencies = [
-    "apache-airflow==3.2.1",
+    "apache-airflow[celery,fab,postgres]==3.2.1",  # extras: CeleryExecutor, FAB auth manager, asyncpg for the async metadata DB connection
     "apache-airflow-client==3.2.1",
     "apache-airflow-task-sdk==1.2.1",
     "boto3==1.42.26",
