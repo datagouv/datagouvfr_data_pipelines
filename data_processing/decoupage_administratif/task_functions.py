@@ -81,23 +81,33 @@ def npm_package_latest_version_for_years():
 
 NPM_PACKAGE_VERSIONS = npm_package_latest_version_for_years()
 
-def metadata_to_send(base_unpkg_decoupage_administratif, title, basename_no_ext, type_file, mime_file, format_file, year, priority, version):
+
+def metadata_to_send(
+    base_unpkg_decoupage_administratif,
+    title,
+    basename_no_ext,
+    type_file,
+    mime_file,
+    format_file,
+    year,
+    priority,
+    version,
+):
     url = f"{base_unpkg_decoupage_administratif}@{version}/data/{basename_no_ext}.json"
     response = requests.get(url, stream=True, headers={"Accept-Encoding": None})
     size = response.headers.get("Content-Length", None)
-    output.append(
-        {
-            "title": title,
-            "description": title,
-            "url": url,
-            "filesize": size,
-            "type": type_file,
-            "mime": mime_file,
-            "format": format_file,
-            "year": year,
-            "priority": priority,
-        }
-    )
+    return {
+        "title": title,
+        "description": title,
+        "url": url,
+        "filesize": size,
+        "type": type_file,
+        "mime": mime_file,
+        "format": format_file,
+        "year": year,
+        "priority": priority,
+    }
+
 
 def generate_files_infos_decoupage_administratif():
     output = []
@@ -115,13 +125,13 @@ def generate_files_infos_decoupage_administratif():
                 metadata_to_send(
                     base_unpkg_decoupage_administratif,
                     mytitle,
-                    'epci',
+                    "epci",
                     type_file,
                     mime_file,
                     format_file,
                     year,
                     priority,
-                    version
+                    version,
                 )
             )
         elif int(year) >= 2023:
@@ -138,7 +148,7 @@ def generate_files_infos_decoupage_administratif():
                         format_file,
                         year,
                         priority,
-                        version
+                        version,
                     )
                 )
         else:
@@ -155,7 +165,7 @@ def generate_files_infos_decoupage_administratif():
                         format_file,
                         year,
                         priority,
-                        version
+                        version,
                     )
                 )
     return output

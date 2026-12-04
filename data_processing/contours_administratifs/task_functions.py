@@ -100,8 +100,10 @@ def generate_files_infos_contours_administratifs(items):
             year = year + " en date du 2025-01-08"
         else:
             priority = priority + float(year)
-        mytitle = f'{mytitle} {year} {text_simplify} (format GeoJSON{" compressé GZ" if ".gz" in name else ""})'
-        remote_url = "https://contours-administratifs.s3.rbx.io.cloud.ovh.net/" + s3_path
+        mytitle = f"{mytitle} {year} {text_simplify} (format GeoJSON{' compressé GZ' if '.gz' in name else ''})"
+        remote_url = (
+            "https://contours-administratifs.s3.rbx.io.cloud.ovh.net/" + s3_path
+        )
         # We use a regex so we can match either geojson or geojson.gz extension
         m = EXT_REGEX.search(remote_url)
         ext = m.group(1)
@@ -129,9 +131,7 @@ def update_create_resources():
     ressources_s3 = generate_files_infos_contours_administratifs(
         get_files_info_from_s3()
     )
-    urls_res_dataset = {
-        urlsplit(res.url).path[1:]: res for res in dataset.resources
-    }
+    urls_res_dataset = {urlsplit(res.url).path[1:]: res for res in dataset.resources}
     for res in ressources_s3:
         s3_path = res.get("s3_path")
         if s3_path in urls_res_dataset:
