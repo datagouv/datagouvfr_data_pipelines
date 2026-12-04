@@ -94,6 +94,7 @@ def generate_files_infos_contours_administratifs(items):
             if text_simplify == ""
             else float(priority) + 1 / float(text_simplify.replace("m", ""))
         )
+        # Particular case due to late renaming of some communes (not in the COG but used by the BAN)
         if "2025-01-08" in name:
             priority = 99 + float(year)
             year = year + " en date du 2025-01-08"
